@@ -46,6 +46,9 @@
 #include "DAP.h"
 #include "hardware/structs/usb.h"
 
+// This symbol is provided by picoports. To prevent mixing headers, we're declaring this inline.
+void picoports_init(void);
+
 // UART0 for debugprobe debug
 // UART1 for debugprobe to target device
 
@@ -130,6 +133,8 @@ int main(void) {
     cdc_uart_init();
     tusb_init();
     stdio_uart_init();
+
+    picoports_init();
 
     DAP_Setup();
 
