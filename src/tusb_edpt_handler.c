@@ -86,6 +86,10 @@ char * dap_cmd_string[] = {
 	[ID_DAP_ExecuteCommands    ] = "DAP_ExecuteCommands",
 };
 
+// Interface number for the vendor interface which is supposed to be used for the DAP (from
+// picoports/src/usb_descriptors.c). It cannot be interface number 0, because the dln2 driver
+// needs to use interface number 0.
+#define DAP_IFNUM 1
 
 uint16_t dap_edpt_open(uint8_t __unused rhport, tusb_desc_interface_t const *itf_desc, uint16_t max_len)
 {
@@ -93,6 +97,9 @@ uint16_t dap_edpt_open(uint8_t __unused rhport, tusb_desc_interface_t const *itf
 	TU_VERIFY(TUSB_CLASS_VENDOR_SPECIFIC == itf_desc->bInterfaceClass &&
 			DAP_INTERFACE_SUBCLASS == itf_desc->bInterfaceSubClass &&
 			DAP_INTERFACE_PROTOCOL == itf_desc->bInterfaceProtocol, 0);
+
+	// Only register the driver for the DAP interface
+	TU_VERIFY(itf_desc->bInterfaceNumber == DAP_IFNUM, 0);
 
 	//  Initialise circular buffer indices
 	USBResponseBuffer.wptr = 0;
